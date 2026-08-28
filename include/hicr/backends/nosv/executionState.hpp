@@ -32,10 +32,6 @@
 #include <hicr/backends/nosv/executionUnit.hpp>
 #include <hicr/backends/nosv/common.hpp>
 
-#ifdef ENABLE_INSTRUMENTATION
-  #include <tracr.hpp>
-#endif
-
 namespace HiCR::backend::nosv
 {
 
@@ -159,11 +155,6 @@ class ExecutionState final : public HiCR::ExecutionState
 
     auto metadata = (taskMetadata_t *)getTaskMetadata(self_task);
 
-// TraCR set trace of thread polling again (as it suspended his task)
-#ifdef ENABLE_INSTRUMENTATION
-    INSTRUMENTATION_THREAD_MARK_SET((long)2);
-#endif
-
     // Resume the parent task to continue running other tasks.
     check(nosv_submit(metadata->parent_task, NOSV_SUBMIT_NONE));
 
@@ -185,11 +176,6 @@ class ExecutionState final : public HiCR::ExecutionState
    */
   static __INLINE__ void run_callback(nosv_task_t task)
   {
-// TraCR set trace of thread executing a task
-#ifdef ENABLE_INSTRUMENTATION
-    INSTRUMENTATION_THREAD_MARK_SET((long)0);
-#endif
-
     // Accessing metadata from the task
     auto metadata = (taskMetadata_t *)getTaskMetadata(task);
 
@@ -205,11 +191,6 @@ class ExecutionState final : public HiCR::ExecutionState
     // Executing the function (Else we throw at runtime)
     if (fc) { fc(arg); }
     else { HICR_THROW_RUNTIME("Error: No valid callback function.\n"); }
-
-// TraCR reset marker to nothing as otherwise nOS-V continues displaying them.
-#ifdef ENABLE_INSTRUMENTATION
-    INSTRUMENTATION_VMARKER_RESET();
-#endif
   }
 
   /**

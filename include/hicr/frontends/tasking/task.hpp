@@ -37,10 +37,6 @@
 #include "callbackMap.hpp"
 #include "common.hpp"
 
-#ifdef ENABLE_INSTRUMENTATION
-  #include <tracr.hpp>
-#endif
-
 namespace HiCR::tasking
 {
 
@@ -178,18 +174,8 @@ class Task
     // Triggering execution callback, if defined
     if (_callbackMap != nullptr) _callbackMap->trigger(this, callback_t::onTaskExecute);
 
-// TraCR set trace of thread executing a task
-#ifdef ENABLE_INSTRUMENTATION
-    INSTRUMENTATION_THREAD_MARK_SET((long)0);
-#endif
-
     // Now resuming the task's execution
     _executionState->resume();
-
-// TraCR set trace of thread polling again
-#ifdef ENABLE_INSTRUMENTATION
-    INSTRUMENTATION_THREAD_MARK_SET((long)2);
-#endif
 
     // Checking execution state finalization
     bool isFinished = _executionState->checkFinalization();
